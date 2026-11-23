@@ -67,6 +67,8 @@ OBJS += syscalls/execve.o
 OBJS += syscalls/readlink.o
 OBJS += syscalls/appsetrlimit.o
 OBJS += syscalls/symlink_link.o
+OBJS += syscalls/socket_misc.o
+OBJS += syscalls/socket.o
 
 # Pretty print
 Q := @

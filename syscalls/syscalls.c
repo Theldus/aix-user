@@ -173,6 +173,7 @@ static struct sys_table_entry sys_table[] = {
 	{"symlink",        aix_symlink},
 	{"lchown",         aix_lchown},
 	{"link",           aix_link},
+	{"socket",         aix_socket},
 };
 
 KHASH_MAP_INIT_STR(systable, const struct sys_table_entry *);

@@ -141,5 +141,6 @@ extern int aix_symlink(uc_engine *uc);
 extern int aix_lchown(uc_engine *uc);
 extern int aix_link(uc_engine *uc);
 extern int aix_socket(uc_engine *uc);
+extern int aix_getsockopt(uc_engine *uc);
 
 #endif /* SYSCALLS_H. */

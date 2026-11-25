@@ -221,6 +221,7 @@ edge cases too.
 | 178            | setrlimit64        | Implemented           |
 | 179            | getrlimit64        | Implemented           |
 | 258            | times              | Implemented           |
+| 322            | getsockopt         | Partial               |
 | 346            | socket             | Implemented           |
 | 399            | klseek             | Implemented           |
 | 401            | lseek              | Implemented           |

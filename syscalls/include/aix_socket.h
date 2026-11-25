@@ -29,8 +29,23 @@
 #define AIX_IPPROTO_ICMPV6 58
 #define AIX_IPPROTO_RAW    255
 
+/* Level numbers. */
+#define AIX_SOL_SOCKET 0xFFFF
+
+/* Socket options. */
+#define AIX_SO_REUSEADDR 0x4
+#define AIX_SO_KEEPALIVE 0x8
+#define AIX_SO_REUSEPORT 0x200
+#define AIX_SO_SNDBUF    0x1001
+#define AIX_SO_RCVBUF    0x1002
+#define AIX_SO_SNDTIMEO  0x1005
+#define AIX_SO_RCVTIMEO  0x1006
+#define AIX_SO_TYPE      0x1008
+
 int aix2linux_addr_family(int family);
 int aix2linux_sock_type(int type);
+int linux2aix_sock_type(int type);
 int aix2linux_proto(int protocol);
+int aix2linux_sockopt(int option);
 
 #endif /* AIX_SOCKET_H */

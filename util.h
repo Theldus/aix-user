@@ -7,6 +7,7 @@
 #ifndef UTIL_H
 #define UTIL_H
 
+#include <string.h>
 #include <stdint.h>
 #include <arpa/inet.h>
 #include <unicorn/unicorn.h>
@@ -67,5 +68,28 @@ typedef  int64_t s64;
     do {field = frombe32(field);} while (0)
 
 extern void register_dump(uc_engine *uc);
+
+/*
+ * Safe functions to load/store, free from alignment issues and UB.
+ * (I hope). This is mostly useful for ARM, x86 do not care.
+ */
+static inline u32 load_be_u32(const void *p){
+	u32 u;
+	memcpy(&u, p, 4);
+	return frombe32(u);
+}
+static inline s32 load_be_s32(const void *p) {
+	u32 u = load_be_u32(p);
+	s32 s;
+	memcpy(&s, &u, 4);
+	return s;
+}
+static inline void store_be_u32(void *p, u32 u) {
+	u = tobe32(u);
+	memcpy(p, &u, 4);
+}
+static inline void store_be_s32(void *p, s32 s) {
+	store_be_u32(p, (u32)s);
+}
 
 #endif /* UTIL_H */

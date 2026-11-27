@@ -16,7 +16,9 @@
  */
 
 /**
- *
+ * @brief Converts the AIX family to the Linux equivalent.
+ * @param family AIX socket family (1 byte).
+ * @return The Linux family, -1 if unknown.
  */
 int aix2linux_addr_family(int family) {
 	switch (family) {
@@ -29,7 +31,9 @@ int aix2linux_addr_family(int family) {
 }
 
 /**
- *
+ * @brief Converts the AIX socket type to the Linux equivalent.
+ * @param type AIX socket type.
+ * @return The Linux socket type, -1 if unknown.
  */
 int aix2linux_sock_type(int type) {
 	switch (type) {
@@ -41,7 +45,9 @@ int aix2linux_sock_type(int type) {
 }
 
 /**
- *
+ * @brief Converts the Linux socket type to the AIX equivalent.
+ * @param type Linux socket type.
+ * @return The AIX socket type, -1 if unknown.
  */
 int linux2aix_sock_type(int type) {
 	switch (type) {
@@ -53,7 +59,9 @@ int linux2aix_sock_type(int type) {
 }
 
 /**
- *
+ * @brief Converts the AIX socket protocol to the Linux equivalent.
+ * @param protocol AIX socket protocol.
+ * @return The Linux socket protocol, -1 if unknown.
  */
 int aix2linux_proto(int protocol) {
 	switch (protocol) {
@@ -70,7 +78,9 @@ int aix2linux_proto(int protocol) {
 }
 
 /**
- *
+ * @brief Converts the AIX socket option to the Linux equivalent.
+ * @param option AIX socket option.
+ * @return The Linux socket option, -1 if unknown.
  */
 int aix2linux_sockopt(int option) {
 	switch (option) {
@@ -84,4 +94,38 @@ int aix2linux_sockopt(int option) {
 		case AIX_SO_TYPE:      return SO_TYPE;
 		default:               return -1;
 	}
+}
+
+/**
+ * @brief Converts the AIX 'sockaddr_in' structure to the
+ * AIX equivalent.
+ * @param sockaddr Buffer pointing to the AIX 'sockaddr_in' strucutre.
+ * @param in4      Linux 'sockaddr_in' structure to be written.
+ * @return Always 0.
+ */
+int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in *in4) {
+	struct aix_sockaddr_in a_in4;
+	memcpy(&a_in4, sockaddr, sizeof(a_in4));
+	in4->sin_family = (u16) aix2linux_addr_family(a_in4.sin_family);
+	in4->sin_port   = a_in4.sin_port;
+	in4->sin_addr.s_addr = a_in4.sin_addr.s_addr;
+	return 0;
+}
+
+/**
+ * @brief Converts the AIX 'sockaddr_in6' structure to the
+ * AIX equivalent.
+ * @param sockaddr Buffer pointing to the AIX 'sockaddr_in6' strucutre.
+ * @param in6      Linux 'sockaddr_in6' structure to be written.
+ * @return Always 0.
+ */
+int aix2linux_sockaddr_in6(u8 *sockaddr, struct sockaddr_in6 *in6) {
+	struct aix_sockaddr_in6 a_in6;
+	memcpy(&a_in6, sockaddr, sizeof(a_in6));
+	in6->sin6_family   = (u16) aix2linux_addr_family(a_in6.sin6_family);
+	in6->sin6_port     = a_in6.sin6_port;          /* big endian. */
+	in6->sin6_flowinfo = a_in6.sin6_flowinfo;      /* big endian. */
+	memcpy(&in6->sin6_addr, &a_in6.sin6_addr, 16); /* big endian. */
+	in6->sin6_scope_id = frombe32(a_in6.sin6_scope_id);
+	return 0;
 }

@@ -70,6 +70,7 @@ OBJS += syscalls/symlink_link.o
 OBJS += syscalls/socket_misc.o
 OBJS += syscalls/socket.o
 OBJS += syscalls/getsockopt.o
+OBJS += syscalls/connext.o
 
 # Pretty print
 Q := @

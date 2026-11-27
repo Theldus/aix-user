@@ -208,6 +208,7 @@ edge cases too.
 | 12             | kpwrite            | Implemented           |
 | 17             | _clock_nanosleep   | Implemented           |
 | 18             | _nsleep            | Implemented           |
+| 21             | connext            | Partial/Good enough   |
 | 28             | kwaitpid           | Partial/Good enough   |
 | 75             | kfork              | Implemented           |
 | 77             | execve             | Implemented           |

@@ -7,12 +7,14 @@
 #ifndef AIX_SOCKET_H
 #define AIX_SOCKET_H
 
+#include "util.h"
+
 /* Address families. */
 #define AIX_AF_UNSPEC 0  /* Unspecified.    */
 #define AIX_AF_UNIX   1  /* Pipes, and etc. */
 #define AIX_AF_LOCAL  AIX_AF_UNIX
 #define AIX_AF_INET   2  /* IPv4.           */
-#define AIX_AF_INET6  6  /* IPv6.           */
+#define AIX_AF_INET6 24  /* IPv6.           */
 
 /* Socket types. */
 #define AIX_SOCK_STREAM 1  /* TCP. */
@@ -42,10 +44,52 @@
 #define AIX_SO_RCVTIMEO  0x1006
 #define AIX_SO_TYPE      0x1008
 
+/* Structures. */
+struct aix_sockaddr {
+	u8 sa_len;
+	u8 sa_family;
+	s8 sa_data[14];
+};
+
+struct aix_sockaddr_in {
+	u8  sin_len;
+	u8  sin_family;
+	u16 sin_port;
+	struct aix_in_addr {
+		u32 s_addr;
+	} sin_addr;
+	u8 sin_zero[8];
+};
+
+struct aix_sockaddr_in6 {
+	u8  sin6_len;
+	u8  sin6_family;
+	u16 sin6_port;
+	u32 sin6_flowinfo;
+	struct aix_in6_addr {
+		union {
+			u32 u6_addr32[4];
+			u16 u6_addr16[8];
+			u8  u6_addr8[16];
+		} u6_addr;
+	} sin6_addr;
+	u32 sin6_scope_id;
+};
+
+struct aix_sockaddr_storage {
+	u8 ss_len;
+	u8 ss_family;
+	s8  __ss_pad1[6];
+	s64 __ss_align;
+	s8  __ss_pad2[1265]; /* Yes, it is this big. */
+};
+
 int aix2linux_addr_family(int family);
 int aix2linux_sock_type(int type);
 int linux2aix_sock_type(int type);
 int aix2linux_proto(int protocol);
 int aix2linux_sockopt(int option);
+int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in  *in4);
+int aix2linux_sockaddr_in6(u8 *sockaddr, struct sockaddr_in6 *in6);
 
 #endif /* AIX_SOCKET_H */

@@ -72,6 +72,7 @@ OBJS += syscalls/socket.o
 OBJS += syscalls/getsockopt.o
 OBJS += syscalls/connext.o
 OBJS += syscalls/_esend.o
+OBJS += syscalls/_erecv.o
 
 # Pretty print
 Q := @

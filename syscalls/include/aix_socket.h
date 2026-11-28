@@ -46,7 +46,9 @@
 
 /* Transmission flags. */
 #define AIX_MSG_OOB       0x1
+#define AIX_MSG_PEEK      0x2
 #define AIX_MSG_DONTROUTE 0x4
+#define AIX_MSG_WAITALL   0x40
 #define AIX_MSG_NOSIGNAL  0x100
 
 /* Structures. */

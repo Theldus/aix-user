@@ -177,6 +177,7 @@ static struct sys_table_entry sys_table[] = {
 	{"getsockopt",     aix_getsockopt},
 	{"connext",        aix_connext},
 	{"_esend",         aix__esend},
+	{"_erecv",         aix__erecv},
 };
 
 KHASH_MAP_INIT_STR(systable, const struct sys_table_entry *);

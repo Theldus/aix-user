@@ -223,6 +223,7 @@ edge cases too.
 | 179            | getrlimit64        | Implemented           |
 | 258            | times              | Implemented           |
 | 322            | getsockopt         | Partial               |
+| 324            | shutdown           | Implemented           |
 | 329            | _erecv             | Implemented           |
 | 336            | _esend             | Implemented           |
 | 346            | socket             | Implemented           |

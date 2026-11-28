@@ -44,6 +44,11 @@
 #define AIX_SO_RCVTIMEO  0x1006
 #define AIX_SO_TYPE      0x1008
 
+/* Transmission flags. */
+#define AIX_MSG_OOB       0x1
+#define AIX_MSG_DONTROUTE 0x4
+#define AIX_MSG_NOSIGNAL  0x100
+
 /* Structures. */
 struct aix_sockaddr {
 	u8 sa_len;

@@ -74,6 +74,7 @@ OBJS += syscalls/connext.o
 OBJS += syscalls/_esend.o
 OBJS += syscalls/_erecv.o
 OBJS += syscalls/shutdown.o
+OBJS += syscalls/bind.o
 
 # Pretty print
 Q := @

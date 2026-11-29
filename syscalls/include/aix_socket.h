@@ -96,7 +96,7 @@ int aix2linux_sock_type(int type);
 int linux2aix_sock_type(int type);
 int aix2linux_proto(int protocol);
 int aix2linux_sockopt(int option);
-int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in  *in4);
-int aix2linux_sockaddr_in6(u8 *sockaddr, struct sockaddr_in6 *in6);
+int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in  *in4, u32 len);
+int aix2linux_sockaddr_in6(u8 *sockaddr, struct sockaddr_in6 *in6, u32 len);
 
 #endif /* AIX_SOCKET_H */

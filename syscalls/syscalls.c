@@ -180,6 +180,7 @@ static struct sys_table_entry sys_table[] = {
 	{"_erecv",         aix__erecv},
 	{"shutdown",       aix_shutdown},
 	{"setsockopt",     aix_setsockopt},
+	{"bind",           aix_bind},
 };
 
 KHASH_MAP_INIT_STR(systable, const struct sys_table_entry *);

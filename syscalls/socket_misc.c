@@ -8,6 +8,8 @@
 #include <netinet/ip.h>
 #include <netinet/ip6.h>
 #include "aix_socket.h"
+#include "aix_errno.h"
+#include "unix.h"
 
 /* Generic routines for socket syscalls:
  * This file contains many useful functions intended to be
@@ -101,14 +103,20 @@ int aix2linux_sockopt(int option) {
  * AIX equivalent.
  * @param sockaddr Buffer pointing to the AIX 'sockaddr_in' strucutre.
  * @param in4      Linux 'sockaddr_in' structure to be written.
+ * @param len      Buffer's length, must be equal or greater then
+ *                 struct aix_sockaddr_in.
  * @return Always 0.
  *
  * Note: INADDR_ANY/_BROADCAST/_NONE/_LOOPBACK: share the same
  * values both on Linux and AIX, and thus, I'm not converting
  * them here.
  */
-int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in *in4) {
+int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in *in4, u32 len) {
 	struct aix_sockaddr_in a_in4;
+	if (len < sizeof(a_in4)) {
+		unix_set_errno(AIX_EINVAL);
+		return -1;
+	}
 	memcpy(&a_in4, sockaddr, sizeof(a_in4));
 	in4->sin_family = (u16) aix2linux_addr_family(a_in4.sin_family);
 	in4->sin_port   = a_in4.sin_port;
@@ -121,10 +129,16 @@ int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in *in4) {
  * AIX equivalent.
  * @param sockaddr Buffer pointing to the AIX 'sockaddr_in6' strucutre.
  * @param in6      Linux 'sockaddr_in6' structure to be written.
+ * @param len      Buffer's length, must be equal or greater then
+ *                 struct aix_sockaddr_in6.
  * @return Always 0.
  */
-int aix2linux_sockaddr_in6(u8 *sockaddr, struct sockaddr_in6 *in6) {
+int aix2linux_sockaddr_in6(u8 *sockaddr, struct sockaddr_in6 *in6, u32 len) {
 	struct aix_sockaddr_in6 a_in6;
+	if (len < sizeof(a_in6)) {
+		unix_set_errno(AIX_EINVAL);
+		return -1;
+	}
 	memcpy(&a_in6, sockaddr, sizeof(a_in6));
 	in6->sin6_family   = (u16) aix2linux_addr_family(a_in6.sin6_family);
 	in6->sin6_port     = a_in6.sin6_port;          /* big endian. */

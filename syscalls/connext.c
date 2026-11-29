@@ -51,12 +51,14 @@ int aix_connext(uc_engine *uc)
 	 * (the only ones I'm supporting for the moment).
 	 */
 	if (sockaddr[1] == AIX_AF_INET) {
-		aix2linux_sockaddr_in4(sockaddr, &l_in4);
+		if (aix2linux_sockaddr_in4(sockaddr, &l_in4, a_addrlen) < 0)
+			goto out;
 		l_addr = (const struct sockaddr *)&l_in4;
 		l_len  = sizeof(l_in4);
 	}
 	else if (sockaddr[1] == AIX_AF_INET6) {
-		aix2linux_sockaddr_in6(sockaddr, &l_in6);
+		if (aix2linux_sockaddr_in6(sockaddr, &l_in6, a_addrlen) < 0)
+			goto out;
 		l_addr = (const struct sockaddr *)&l_in6;
 		l_len  = sizeof(l_in6);
 	}

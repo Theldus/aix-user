@@ -102,6 +102,10 @@ int aix2linux_sockopt(int option) {
  * @param sockaddr Buffer pointing to the AIX 'sockaddr_in' strucutre.
  * @param in4      Linux 'sockaddr_in' structure to be written.
  * @return Always 0.
+ *
+ * Note: INADDR_ANY/_BROADCAST/_NONE/_LOOPBACK: share the same
+ * values both on Linux and AIX, and thus, I'm not converting
+ * them here.
  */
 int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in *in4) {
 	struct aix_sockaddr_in a_in4;

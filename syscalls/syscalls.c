@@ -181,6 +181,7 @@ static struct sys_table_entry sys_table[] = {
 	{"shutdown",       aix_shutdown},
 	{"setsockopt",     aix_setsockopt},
 	{"bind",           aix_bind},
+	{"listen",         aix_listen},
 };
 
 KHASH_MAP_INIT_STR(systable, const struct sys_table_entry *);

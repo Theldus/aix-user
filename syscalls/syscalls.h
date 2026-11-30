@@ -148,5 +148,6 @@ extern int aix__erecv(uc_engine *uc);
 extern int aix_shutdown(uc_engine *uc);
 extern int aix_setsockopt(uc_engine *uc);
 extern int aix_bind(uc_engine *uc);
+extern int aix_listen(uc_engine *uc);
 
 #endif /* SYSCALLS_H. */

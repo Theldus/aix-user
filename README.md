@@ -227,6 +227,7 @@ edge cases too.
 | 324            | shutdown           | Implemented           |
 | 329            | _erecv             | Implemented           |
 | 336            | _esend             | Implemented           |
+| 343            | listen             | Implemented           |
 | 345            | bind               | Partial/Good enough   |
 | 346            | socket             | Implemented           |
 | 399            | klseek             | Implemented           |

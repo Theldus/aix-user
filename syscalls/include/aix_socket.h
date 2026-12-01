@@ -92,11 +92,18 @@ struct aix_sockaddr_storage {
 };
 
 int aix2linux_addr_family(int family);
+int linux2aix_addr_family(int family);
 int aix2linux_sock_type(int type);
 int linux2aix_sock_type(int type);
 int aix2linux_proto(int protocol);
 int aix2linux_sockopt(int option);
-int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in  *in4, u32 len);
-int aix2linux_sockaddr_in6(u8 *sockaddr, struct sockaddr_in6 *in6, u32 len);
+int aix2linux_sockaddr_in4(u8 *a_sockaddr, struct sockaddr_in  *l_in4,
+	u32 a_len);
+int aix2linux_sockaddr_in6(u8 *a_sockaddr, struct sockaddr_in6 *l_in6,
+	u32 a_len);
+int linux2aix_sockaddr_in4(u8 *a_sockaddr, struct sockaddr_in  *l_in4,
+	u32 *a_len);
+int linux2aix_sockaddr_in6(u8 *a_sockaddr, struct sockaddr_in6 *l_in6,
+	u32 *a_len);
 
 #endif /* AIX_SOCKET_H */

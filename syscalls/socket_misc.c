@@ -33,6 +33,21 @@ int aix2linux_addr_family(int family) {
 }
 
 /**
+ * @brief Converts the Linux family to the AIX equivalent.
+ * @param family Linux socket family (2 bytes).
+ * @return The AIX family, -1 if unknown.
+ */
+int linux2aix_addr_family(int family) {
+	switch (family) {
+		case AF_UNSPEC: return AIX_AF_UNSPEC;
+		case AF_UNIX:   return AIX_AF_UNIX;
+		case AF_INET:   return AIX_AF_INET;
+		case AF_INET6:  return AIX_AF_INET6;
+		default:        return -1;
+	}
+}
+
+/**
  * @brief Converts the AIX socket type to the Linux equivalent.
  * @param type AIX socket type.
  * @return The Linux socket type, -1 if unknown.
@@ -99,51 +114,103 @@ int aix2linux_sockopt(int option) {
 }
 
 /**
- * @brief Converts the AIX 'sockaddr_in' structure to the
- * AIX equivalent.
- * @param sockaddr Buffer pointing to the AIX 'sockaddr_in' strucutre.
- * @param in4      Linux 'sockaddr_in' structure to be written.
+ * @brief Converts the AIX 'sockaddr_in' structure to the Linux equivalent.
+ * @param sockaddr (Inp) Buffer pointing to the AIX 'sockaddr_in' structure.
+ * @param l_in4    (Out) Linux 'sockaddr_in' structure to be written.
  * @param len      Buffer's length, must be equal or greater then
  *                 struct aix_sockaddr_in.
+ * @return Returns 0 if success, -1 if the provided buffer is less than the
+ * expected size.
+ *
+ * Note: INADDR_ANY/_BROADCAST/_NONE/_LOOPBACK: share the same
+ * values both on Linux and AIX, and thus, I'm not converting
+ * them here.
+ */
+int aix2linux_sockaddr_in4
+(u8 *a_sockaddr, struct sockaddr_in *l_in4, u32 a_len) {
+	struct aix_sockaddr_in a_in4;
+	if (a_len < sizeof(a_in4)) {
+		unix_set_errno(AIX_EINVAL);
+		return -1;
+	}
+	memcpy(&a_in4, a_sockaddr, sizeof(a_in4));
+	l_in4->sin_family = (u16) aix2linux_addr_family(a_in4.sin_family);
+	l_in4->sin_port   = a_in4.sin_port;
+	l_in4->sin_addr.s_addr = a_in4.sin_addr.s_addr;
+	return 0;
+}
+
+/**
+ * @brief Converts the AIX 'sockaddr_in6' structure to the Linux equivalent.
+ * @param sockaddr (Inp) Buffer pointing to the AIX 'sockaddr_in6' structure.
+ * @param l_in6    (Out) Linux 'sockaddr_in6' structure to be written.
+ * @param len      Buffer's length, must be equal or greater then
+ *                 struct aix_sockaddr_in6.
+ * @return Returns 0 if success, -1 if the provided buffer is less than the
+ * expected size.
+ */
+int aix2linux_sockaddr_in6
+(u8 *a_sockaddr, struct sockaddr_in6 *l_in6, u32 a_len) {
+	struct aix_sockaddr_in6 a_in6;
+	if (a_len < sizeof(a_in6)) {
+		unix_set_errno(AIX_EINVAL);
+		return -1;
+	}
+	memcpy(&a_in6, a_sockaddr, sizeof(a_in6));
+	l_in6->sin6_family   = (u16) aix2linux_addr_family(a_in6.sin6_family);
+	l_in6->sin6_port     = a_in6.sin6_port;          /* big endian. */
+	l_in6->sin6_flowinfo = a_in6.sin6_flowinfo;      /* big endian. */
+	memcpy(&l_in6->sin6_addr, &a_in6.sin6_addr, 16); /* big endian. */
+	l_in6->sin6_scope_id = frombe32(a_in6.sin6_scope_id);
+	return 0;
+}
+
+/**
+ * @brief Converts the Linux 'sockaddr_in' structure to the AIX equivalent.
+ * @param a+sockaddr (Out) Buffer pointing to the AIX 'sockaddr_in' structure.
+ * @param l_in4      (Inp)  Linux 'sockaddr_in' structure to be read.
+ * @param a_len      (I/O) Buffer's length, must be equal or greater then
+ *                   struct aix_sockaddr_in.
  * @return Always 0.
  *
  * Note: INADDR_ANY/_BROADCAST/_NONE/_LOOPBACK: share the same
  * values both on Linux and AIX, and thus, I'm not converting
  * them here.
  */
-int aix2linux_sockaddr_in4(u8 *sockaddr, struct sockaddr_in *in4, u32 len) {
-	struct aix_sockaddr_in a_in4;
-	if (len < sizeof(a_in4)) {
-		unix_set_errno(AIX_EINVAL);
-		return -1;
-	}
-	memcpy(&a_in4, sockaddr, sizeof(a_in4));
-	in4->sin_family = (u16) aix2linux_addr_family(a_in4.sin_family);
-	in4->sin_port   = a_in4.sin_port;
-	in4->sin_addr.s_addr = a_in4.sin_addr.s_addr;
+int linux2aix_sockaddr_in4
+(u8 *a_sockaddr, struct sockaddr_in *l_in4, u32 *a_len) {
+	size_t min;
+	struct aix_sockaddr_in a_in4 = {0};
+	a_in4.sin_len         = sizeof a_in4;
+	a_in4.sin_family      = linux2aix_addr_family(l_in4->sin_family);
+	a_in4.sin_port        = l_in4->sin_port;         /* big-endian. */
+	a_in4.sin_addr.s_addr = l_in4->sin_addr.s_addr;  /* big-endian. */
+	min = (*a_len < sizeof (a_in4)) ? *a_len : sizeof (a_in4);
+	memcpy(a_sockaddr, &a_in4, min);
+	*a_len = sizeof a_in4;
 	return 0;
 }
 
 /**
- * @brief Converts the AIX 'sockaddr_in6' structure to the
- * AIX equivalent.
- * @param sockaddr Buffer pointing to the AIX 'sockaddr_in6' strucutre.
- * @param in6      Linux 'sockaddr_in6' structure to be written.
- * @param len      Buffer's length, must be equal or greater then
- *                 struct aix_sockaddr_in6.
+ * @brief Converts the Linux 'sockaddr_in6' structure to the AIX equivalent.
+ * @param a_sockaddr (Out) Buffer pointing to the AIX 'sockaddr_in6' structure.
+ * @param l_in6      (Inp) Linux 'sockaddr_in6' structure to be read.
+ * @param a_len      (I/O) Buffer's length, must be equal or greater then
+ *                   struct aix_sockaddr_in6.
  * @return Always 0.
  */
-int aix2linux_sockaddr_in6(u8 *sockaddr, struct sockaddr_in6 *in6, u32 len) {
-	struct aix_sockaddr_in6 a_in6;
-	if (len < sizeof(a_in6)) {
-		unix_set_errno(AIX_EINVAL);
-		return -1;
-	}
-	memcpy(&a_in6, sockaddr, sizeof(a_in6));
-	in6->sin6_family   = (u16) aix2linux_addr_family(a_in6.sin6_family);
-	in6->sin6_port     = a_in6.sin6_port;          /* big endian. */
-	in6->sin6_flowinfo = a_in6.sin6_flowinfo;      /* big endian. */
-	memcpy(&in6->sin6_addr, &a_in6.sin6_addr, 16); /* big endian. */
-	in6->sin6_scope_id = frombe32(a_in6.sin6_scope_id);
+int linux2aix_sockaddr_in6
+(u8 *a_sockaddr, struct sockaddr_in6 *l_in6, u32 *a_len) {
+	size_t min;
+	struct aix_sockaddr_in6 a_in6 = {0};
+	a_in6.sin6_len       = sizeof a_in6;
+	a_in6.sin6_family    = linux2aix_addr_family(l_in6->sin6_family);
+	a_in6.sin6_port      = l_in6->sin6_port;         /* big-endian. */
+	a_in6.sin6_flowinfo  = l_in6->sin6_flowinfo;     /* big-endian. */
+	memcpy(&a_in6.sin6_addr, &l_in6->sin6_addr, 16); /* big-endian. */
+	a_in6.sin6_scope_id  = tobe32(l_in6->sin6_scope_id);
+	min = (*a_len < sizeof (a_in6)) ? *a_len : sizeof (a_in6);
+	memcpy(a_sockaddr, &a_in6, min);
+	*a_len = sizeof a_in6;
 	return 0;
 }

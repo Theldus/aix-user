@@ -276,6 +276,7 @@ edge cases too.
 | 561            | brk                | Implemented           |
 | 574            | _getpgrp           | Implemented           |
 | 575            | _getppid           | Implemented           |
+| 576            | _thread_self       | Implemented           |
 | 578            | _getpid            | Implemented           |
 | 600            | auditproc          | Stub                  |
 | 663            | pipe               | Implemented           |

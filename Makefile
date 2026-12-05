@@ -79,6 +79,7 @@ OBJS += syscalls/listen.o
 OBJS += syscalls/accept1.o
 OBJS += syscalls/auditproc.o
 OBJS += syscalls/set{eu}id.o
+OBJS += syscalls/_thread_self.o
 
 # Pretty print
 Q := @

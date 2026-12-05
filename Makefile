@@ -77,6 +77,7 @@ OBJS += syscalls/shutdown.o
 OBJS += syscalls/bind.o
 OBJS += syscalls/listen.o
 OBJS += syscalls/accept1.o
+OBJS += syscalls/auditproc.o
 
 # Pretty print
 Q := @

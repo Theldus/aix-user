@@ -184,6 +184,8 @@ static struct sys_table_entry sys_table[] = {
 	{"listen",         aix_listen},
 	{"accept1",        aix_accept1},
 	{"auditproc",      aix_auditproc},
+	{"seteuid",        aix_seteuid},
+	{"setuid",         aix_setuid},
 };
 
 KHASH_MAP_INIT_STR(systable, const struct sys_table_entry *);

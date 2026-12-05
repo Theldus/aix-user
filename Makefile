@@ -78,6 +78,7 @@ OBJS += syscalls/bind.o
 OBJS += syscalls/listen.o
 OBJS += syscalls/accept1.o
 OBJS += syscalls/auditproc.o
+OBJS += syscalls/set{eu}id.o
 
 # Pretty print
 Q := @

@@ -222,6 +222,13 @@ static void mm_alloc_section_region(struct loaded_coff *lcoff,
 	if (sec_num == 0 || sec_num > lcoff->xcoff.hdr.f_nscns)
 		errx(1, "Invalid %s section number!\n", desc);
 
+	/* If, for some weird reason, we have a section with size '0',
+	 * (and this happens for libbind.a and libauthm.a) we still allocate
+	 * a page for it, just because i dont want to break things
+	 */
+	if (vaddr == end_vaddr)
+		end_vaddr += 4096;
+
 	sec      = &lcoff->xcoff.secs[sec_num - 1];
 	sec_buff = lcoff->xcoff.buff + sec->s_scnptr;
 

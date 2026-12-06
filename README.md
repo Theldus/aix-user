@@ -233,6 +233,7 @@ edge cases too.
 | 343            | listen             | Implemented           |
 | 345            | bind               | Partial/Good enough   |
 | 346            | socket             | Implemented           |
+| 350            | getdomainname      | Implemented           |
 | 399            | klseek             | Implemented           |
 | 401            | lseek              | Implemented           |
 | 411            | sys_parm           | Partial               |

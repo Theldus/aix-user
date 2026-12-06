@@ -154,5 +154,6 @@ extern int aix_auditproc(uc_engine *uc);
 extern int aix_seteuid(uc_engine *uc);
 extern int aix_setuid(uc_engine *uc);
 extern int aix__thread_self(uc_engine *uc);
+extern int aix_getdomainname(uc_engine *uc);
 
 #endif /* SYSCALLS_H. */

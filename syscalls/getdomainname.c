@@ -39,6 +39,13 @@ int aix_getdomainname(uc_engine *uc)
 	ret = getdomainname(abuff, buflen);
 	if (ret < 0)
 		unix_set_conv_errno(errno);
+
+	/*
+	 * When there's no domain, Linux return '(none)', while
+	 * AIX returns an empty string.
+	 */
+	if (!strcmp(abuff, "(none)"))
+		memset(abuff, 0, sizeof "(none)");
 out:
 	TRACE("getdomainname", "%x, %u", buffer, buflen);
 	return ret;

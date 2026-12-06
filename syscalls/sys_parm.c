@@ -12,11 +12,12 @@
 #include "mm.h"
 
 /* Commands */
-#define SYSP_GET 0
-#define SYSP_SET 1
+#define AIX_SYSP_GET 0
+#define AIX_SYSP_SET 1
 
 /* Flags. */
-#define SYSP_NCARGS 14 /* Max amnt of env+argv (in pages of 4kiB). */
+#define AIX_SYSP_NCARGS     14 /* Max amnt of env+argv (in pages of 4kiB). */
+#define AIX_SYSP_MAXLOGNAME 18 /* Max length for a user login name.        */
 
 /**
  * @brief sys_parm syscall handler.
@@ -47,14 +48,17 @@ int aix_sys_parm(uc_engine *uc)
 		goto out;
 	}
 
-	if (cmd == SYSP_SET) {
+	if (cmd == AIX_SYSP_SET) {
 		warn("sys_parm: SYSP_SET not implemented!\n");
 		goto out;
 	}
 
 	switch (flg) {
-		case SYSP_NCARGS:
+		case AIX_SYSP_NCARGS:
 			l_val = sysconf(_SC_ARG_MAX) / 4096;
+			break;
+		case AIX_SYSP_MAXLOGNAME:
+			l_val = sysconf(_SC_LOGIN_NAME_MAX);
 			break;
 		default:
 			warn("sys_parm: parameter not supported!\n");

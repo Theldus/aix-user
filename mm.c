@@ -647,6 +647,10 @@ hook_invalid_mem(uc_engine *uc, uc_mem_type type, uint64_t addr, int size,
 		warn("ADDR: 0x%" PRIx64"  VALUE: 0x%" PRIx64"  SIZE: %d\n",
 		     addr, value, size);
 		break;
+	case UC_MEM_FETCH_PROT:
+		warn("\n\n>>> INVALID FETCH AT ADDRESS (MAPPED) <<<\n");
+		warn("ADDR: 0x%" PRIx64"  VALUE: 0x%" PRIx64"  SIZE: %d\n",
+		     addr, value, size);
 	default:
 		break;
 	}
@@ -882,7 +886,8 @@ void mm_init(uc_engine *uc)
 		UC_HOOK_MEM_READ_UNMAPPED|
 		UC_HOOK_MEM_WRITE_UNMAPPED|
 		UC_HOOK_MEM_READ_PROT|
-		UC_HOOK_MEM_WRITE_PROT,
+		UC_HOOK_MEM_WRITE_PROT|
+		UC_HOOK_MEM_FETCH_PROT,
 		hook_invalid_mem,
 		NULL, 0, (1ULL<<32)-1);
 	if (err)

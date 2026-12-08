@@ -249,7 +249,6 @@ int main(int argc, char **argv)
 	err = uc_emu_start(uc, entry_point, (1ULL<<48), 0, 0);
 	if (err) {
 		fprintf(stderr, "FAILED with error: %s\n", uc_strerror(err));
-		register_dump(uc);
 		return 1;
 	}
 	return 0;

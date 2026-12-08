@@ -52,7 +52,7 @@ LIBS72="${ROOT_DIR}/.libs72"
 BINS72="${ROOT_DIR}/.bins72"
 BINS73="${ROOT_DIR}/.bins73"
 LIBS73="${ROOT_DIR}/.libs73"
-export PATH="${PATH}:${ROOT_DIR}"
+export PATH="${ROOT_DIR}:${PATH}"
 
 tests=0
 errors=0

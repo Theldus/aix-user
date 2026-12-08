@@ -406,9 +406,9 @@ static void process_relocations(uc_engine *uc, struct loaded_coff *lc)
 	 *
 	 */
 	for (i = 0; i < ldr->l_nsyms; i++) {
-		if (!(sym[i].l_symtype & L_EXPORT) &&
-		    !(sym[i].l_ifile == 0 && sym[i].l_smclass == XMC_RW))
-		{
+		/* Skip anything: that is IMPORTed or have invalid section. */
+		if ((sym[i].l_symtype & L_IMPORT) || !sym[i].l_secnum ||
+			sym[i].l_secnum > 3) {
 			continue;
 		}
 
@@ -459,8 +459,7 @@ static void process_relocations(uc_engine *uc, struct loaded_coff *lc)
 			}
 
 			/* Local symbol, already relocated in symbol table. */
-			else if (sym->l_symtype & L_EXPORT ||
-				    (sym->l_ifile == 0 && sym->l_smclass == XMC_RW))
+			else if (sym->l_secnum >= 1 && sym->l_secnum <= 3)
 			{
 				shadow = find_symbol(lc->shadowed_symbols, sym->u.l_strtblname);
 				if (shadow) {
@@ -476,6 +475,9 @@ static void process_relocations(uc_engine *uc, struct loaded_coff *lc)
 				LOADER("Exported sym (%s), resolved, addr=0x%08x\n",
 				       sym->u.l_strtblname, value);
 			}
+			else
+				errx(1, "Unhandled symbol (%s): secnum: %u, addr=0x%08x\n",
+					sym->u.l_strtblname, sym->l_secnum, addr);
 		}
 
 		LOADER("Writing resolved symbol (%s): v=0x%08x, addr=0x%08x\n",

@@ -716,7 +716,7 @@ static void prepare_env_paths(void)
 
 	if (!path)
 		errx(1, "Unable to find the PATH env var!\n");
-	if (!(newpath = malloc(strlen(path))))
+	if (!(newpath = malloc(strlen(path)+2)))
 		errx(1, "Unable to allocate newpath!\n");
 	if (!(p1 = strdup(path)))
 		errx(1, "Unable to duplicate path!\n");
@@ -760,6 +760,9 @@ static void prepare_env_paths(void)
 	/* Clear PWD and OLDPWD. */
 	if (getenv("PWD"))    setenv("PWD",    "", 1);
 	if (getenv("OLDPWD")) setenv("OLDPWD", "", 1);
+
+	free(newpath);
+	free(p1);
 }
 
 /**

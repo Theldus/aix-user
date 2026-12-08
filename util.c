@@ -66,8 +66,8 @@ void register_dump(uc_engine *uc)
 	}
 
 	fprintf(stderr,
-		"PC:  0x%08x   CTR: 0x%08x\n"
-		"MSR: 0x%08x   CR:  0x%08x   LR:  0x%08x   XER: 0x%08x\n",
+		"PC:  0x%08x   MSR: 0x%08x\n"
+		"CR:  0x%08x   LR:  0x%08x   CTR:  0x%08x   XER: 0x%08x\n",
 		ppcregs.u32_vals[32],
 		ppcregs.u32_vals[33],
 		ppcregs.u32_vals[34],

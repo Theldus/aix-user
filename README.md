@@ -224,6 +224,7 @@ edge cases too.
 | 258            | times              | Implemented           |
 | 287            | setuid             | Implemented           |
 | 289            | seteuid            | Implemented           |
+| 321            | ngetsockname       | Implemented           |
 | 322            | getsockopt         | Partial               |
 | 323            | setsockopt         | Partial               |
 | 324            | shutdown           | Implemented           |

@@ -188,6 +188,7 @@ static struct sys_table_entry sys_table[] = {
 	{"setuid",         aix_setuid},
 	{"_thread_self",   aix__thread_self},
 	{"getdomainname",  aix_getdomainname},
+	{"ngetsockname",   aix_ngetsockname},
 };
 
 KHASH_MAP_INIT_STR(systable, const struct sys_table_entry *);

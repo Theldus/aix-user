@@ -10,6 +10,8 @@
 #include "aix_errno.h"
 #include "mm.h"
 
+#include <netinet/tcp.h>
+
 /**
  * @brief Get/Set socket options syscall
  *
@@ -36,6 +38,7 @@ int do_get_set_sockopt(uc_engine *uc, int is_get)
 	u32  *size;
 	s32 l_val;
 	s32 l_name;
+	s32 l_lvl   = SOL_SOCKET;
 	s32 sockfd  = read_1st_arg();
 	u32 a_lvl   = read_2nd_arg();
 	u32 a_name  = read_3rd_arg();
@@ -48,25 +51,40 @@ int do_get_set_sockopt(uc_engine *uc, int is_get)
 		goto out;
 	}
 
-	/* I'm handling only SOL_SOCKET atm. */
-	if (a_lvl != AIX_SOL_SOCKET) {
+	/* I'm handling SOL_SOCKET and SOL_TCP atm. */
+	if (a_lvl != AIX_SOL_SOCKET && a_lvl != AIX_IPPROTO_TCP) {
 		unix_set_errno(AIX_EINVAL);
 		goto out;
 	}
 
 	/* We handle only int-sized options for now. */
-	switch (a_name) {
-		case AIX_SO_REUSEADDR:
-		case AIX_SO_KEEPALIVE:
-		case AIX_SO_REUSEPORT:
-		case AIX_SO_SNDBUF:
-		case AIX_SO_RCVBUF:
-		case AIX_SO_TYPE:
-			l_name = aix2linux_sockopt(a_name);
-			break;
-		default: /* SNDTIMEO/RCVTIMEO, and etc. */
-			unix_set_errno(AIX_ENOPROTOOPT);
-			goto out;
+	if (a_lvl == AIX_SOL_SOCKET) {
+		switch (a_name) {
+			case AIX_SO_REUSEADDR:
+			case AIX_SO_KEEPALIVE:
+			case AIX_SO_REUSEPORT:
+			case AIX_SO_SNDBUF:
+			case AIX_SO_RCVBUF:
+			case AIX_SO_TYPE:
+				l_name = aix2linux_sockopt(a_name);
+				break;
+			default: /* SNDTIMEO/RCVTIMEO, and etc. */
+				unix_set_errno(AIX_ENOPROTOOPT);
+				goto out;
+		}
+	}
+
+	/* Convert AIX_IPPROTO_TCP/SOL_TCP options. */
+	else {
+		l_lvl = SOL_TCP;
+		switch (a_name) {
+			case AIX_TCP_NODELAY:
+				l_name = TCP_NODELAY;
+				break;
+			default:
+				unix_set_errno(AIX_ENOPROTOOPT);
+				goto out;
+		}
 	}
 
 	/* Validate/convert both pointers. */
@@ -93,8 +111,8 @@ int do_get_set_sockopt(uc_engine *uc, int is_get)
 	}
 
 	l_size = sizeof(int);
-	if (is_get) ret = getsockopt(sockfd, SOL_SOCKET, l_name, &l_val, &l_size);
-	else        ret = setsockopt(sockfd, SOL_SOCKET, l_name, &l_val,  l_size);
+	if (is_get) ret = getsockopt(sockfd, l_lvl, l_name, &l_val, &l_size);
+	else        ret = setsockopt(sockfd, l_lvl, l_name, &l_val,  l_size);
 
 	if (ret < 0) {
 		unix_set_conv_errno(errno);

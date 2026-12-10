@@ -44,6 +44,10 @@
 #define AIX_SO_RCVTIMEO  0x1006
 #define AIX_SO_TYPE      0x1008
 
+/* TCP options. */
+#define AIX_TCP_NODELAY    0x1
+#define AIX_TCP_NODELAYACK 0x14
+
 /* Transmission flags. */
 #define AIX_MSG_OOB       0x1
 #define AIX_MSG_PEEK      0x2

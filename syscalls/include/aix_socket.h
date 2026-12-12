@@ -95,6 +95,29 @@ struct aix_sockaddr_storage {
 	s8  __ss_pad2[1265]; /* Yes, it is this big. */
 };
 
+/* select(2). */
+#define RAMNT 32 /* Amount of fds per row. */
+struct aix_fdset {
+	u32 fds_bits[2048];
+};
+
+static inline void aix_fd_set(int fd, struct aix_fdset *afds) {
+	u32 r = frombe32(afds->fds_bits[fd / RAMNT]);
+	r |= ((u32)1 << (fd % RAMNT));
+	afds->fds_bits[fd / RAMNT] = tobe32(r);
+}
+
+static inline void aix_fd_clr(int fd, struct aix_fdset *afds) {
+	u32 r = frombe32(afds->fds_bits[fd / RAMNT]);
+	r &= ~((u32)1 << (fd % RAMNT));
+	afds->fds_bits[fd / RAMNT] = tobe32(r);
+}
+
+static inline int aix_fd_isset(int fd, const struct aix_fdset *afds) {
+	u32 r = frombe32(afds->fds_bits[fd / RAMNT]);
+	return !!(r & ((u32)1 << (fd % RAMNT)));
+}
+
 int aix2linux_addr_family(int family);
 int linux2aix_addr_family(int family);
 int aix2linux_sock_type(int type);

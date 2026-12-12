@@ -82,6 +82,7 @@ OBJS += syscalls/set{eu}id.o
 OBJS += syscalls/_thread_self.o
 OBJS += syscalls/getdomainname.o
 OBJS += syscalls/ngetsockname.o
+OBJS += syscalls/_select.o
 
 # Pretty print
 Q := @

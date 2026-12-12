@@ -206,6 +206,7 @@ edge cases too.
 | 9              | kpread             | Implemented           |
 | 10             | kwrite             | Implemented           |
 | 12             | kpwrite            | Implemented           |
+| 13             | _select            | Implemented           |
 | 17             | _clock_nanosleep   | Implemented           |
 | 18             | _nsleep            | Implemented           |
 | 21             | connext            | Partial/Good enough   |

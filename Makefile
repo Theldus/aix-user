@@ -9,7 +9,7 @@ CC     ?= cc
 #LDLIBS +=   $(CURDIR)/.deps-unicorn/lib/libunicorn.a -fsanitize=address
 CFLAGS += -I$(CURDIR) -I$(CURDIR)/milicodes
 CFLAGS += -I$(CURDIR)/syscalls -I$(CURDIR)/syscalls/include
-CFLAGS += -I$(CURDIR)/.deps-unicorn/include -g3 -Wall -Wno-unused-variable -fsanitize=address
+CFLAGS += -I$(CURDIR)/.deps-unicorn/include -O3 -Wall -Wno-unused-variable
 LDLIBS +=   $(CURDIR)/.deps-unicorn/lib/libunicorn.a
 
 OBJS  = aix-user.o unix.o xcoff.o gdb.o loader.o mm.o bigar.o
@@ -83,6 +83,7 @@ OBJS += syscalls/_thread_self.o
 OBJS += syscalls/getdomainname.o
 OBJS += syscalls/ngetsockname.o
 OBJS += syscalls/_select.o
+OBJS += syscalls/_poll.o
 
 # Pretty print
 Q := @

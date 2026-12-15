@@ -157,5 +157,6 @@ extern int aix__thread_self(uc_engine *uc);
 extern int aix_getdomainname(uc_engine *uc);
 extern int aix_ngetsockname(uc_engine *uc);
 extern int aix__select(uc_engine *uc);
+extern int aix__poll(uc_engine *uc);
 
 #endif /* SYSCALLS_H. */

@@ -4,6 +4,7 @@
  * Made by Theldus, 2025-2026
  */
 
+#include <poll.h>
 #include <sys/socket.h>
 #include <netinet/ip.h>
 #include <netinet/ip6.h>
@@ -111,6 +112,48 @@ int aix2linux_sockopt(int option) {
 		case AIX_SO_TYPE:      return SO_TYPE;
 		default:               return -1;
 	}
+}
+
+/**
+ * @brief Converts the most common poll events from AIX to Linux.
+ * This accepts multiple events at once.
+ *
+ * @param aevent AIX poll events
+ *
+ * @return The equivalent Linux poll events.
+ *
+ * @note This *do not* converts all events, but the most common.
+ * So this should be enough for the majority of cases.
+ */
+u16 aix2linux_pollevnt(u16 aevent) {
+	u16 levent = 0;
+	if (aevent & AIX_POLLIN)   levent |= POLLIN;
+	if (aevent & AIX_POLLOUT)  levent |= POLLOUT;
+	if (aevent & AIX_POLLHUP)  levent |= POLLHUP;
+	if (aevent & AIX_POLLERR)  levent |= POLLERR;
+	if (aevent & AIX_POLLNVAL) levent |= POLLNVAL;
+	return levent;
+}
+
+/**
+ * @brief Converts the most common poll events from Linux to AIX.
+ * This accepts multiple events at once.
+ *
+ * @param levent Linux poll events
+ *
+ * @return The equivalent AIX poll events.
+ *
+ * @note This *do not* converts all events, but the most common.
+ * So this should be enough for the majority of cases.
+ */
+u16 linux2aix_pollevnt(u16 levent) {
+	u16 aevent = 0;
+	if (levent & POLLIN)   aevent |= AIX_POLLIN;
+	if (levent & POLLOUT)  aevent |= AIX_POLLOUT;
+	if (levent & POLLHUP)  aevent |= AIX_POLLHUP;
+	if (levent & POLLERR)  aevent |= AIX_POLLERR;
+	if (levent & POLLNVAL) aevent |= AIX_POLLNVAL;
+	return aevent;
 }
 
 /**

@@ -118,12 +118,27 @@ static inline int aix_fd_isset(int fd, const struct aix_fdset *afds) {
 	return !!(r & ((u32)1 << (fd % RAMNT)));
 }
 
+/* poll. */
+struct aix_pollfd {
+	s32 fd;
+	u16 events;
+	u16 revents;
+};
+
+#define AIX_POLLIN   0x1
+#define AIX_POLLOUT  0x2
+#define AIX_POLLHUP  0x2000
+#define AIX_POLLERR  0x4000
+#define AIX_POLLNVAL 0x8000
+
 int aix2linux_addr_family(int family);
 int linux2aix_addr_family(int family);
 int aix2linux_sock_type(int type);
 int linux2aix_sock_type(int type);
 int aix2linux_proto(int protocol);
 int aix2linux_sockopt(int option);
+u16 aix2linux_pollevnt(u16 aevent);
+u16 linux2aix_pollevnt(u16 levent);
 int aix2linux_sockaddr_in4(u8 *a_sockaddr, struct sockaddr_in  *l_in4,
 	u32 a_len);
 int aix2linux_sockaddr_in6(u8 *a_sockaddr, struct sockaddr_in6 *l_in6,

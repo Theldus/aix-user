@@ -5,7 +5,7 @@
 #
 
 CC     ?= cc
-#CFLAGS += -I$(CURDIR)/.deps-unicorn/include -g3 -Wall -Wno-unused-variable -fsanitize=address
+#CFLAGS += -I$(CURDIR)/.deps-unicorn/include -g3 -Wall -Wno-unused-variable -fsanitize=address,undefined,implicit-conversion
 #LDLIBS +=   $(CURDIR)/.deps-unicorn/lib/libunicorn.a -fsanitize=address
 CFLAGS += -I$(CURDIR) -I$(CURDIR)/milicodes
 CFLAGS += -I$(CURDIR)/syscalls -I$(CURDIR)/syscalls/include
@@ -84,6 +84,7 @@ OBJS += syscalls/getdomainname.o
 OBJS += syscalls/ngetsockname.o
 OBJS += syscalls/_select.o
 OBJS += syscalls/_poll.o
+OBJS += syscalls/_enrecvfrom.o
 
 # Pretty print
 Q := @

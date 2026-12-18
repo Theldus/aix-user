@@ -231,6 +231,7 @@ edge cases too.
 | 323            | setsockopt         | Partial               |
 | 324            | shutdown           | Implemented           |
 | 329            | _erecv             | Implemented           |
+| 330            | _enrecvfrom        | Implemented           |
 | 336            | _esend             | Implemented           |
 | 341            | accept1            | Partial/Good enough   |
 | 343            | listen             | Implemented           |

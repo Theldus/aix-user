@@ -191,6 +191,7 @@ static struct sys_table_entry sys_table[] = {
 	{"ngetsockname",   aix_ngetsockname},
 	{"_select",        aix__select},
 	{"_poll",          aix__poll},
+	{"_enrecvfrom",    aix__enrecvfrom},
 };
 
 KHASH_MAP_INIT_STR(systable, const struct sys_table_entry *);

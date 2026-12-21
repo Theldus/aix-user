@@ -166,13 +166,14 @@ Since the scope is huge and AIX has hundreds of undocumented syscalls (and
 other features), the approach is 'binary-based': when the support for a new 
 binary is wanted, new features are brought in to support that specific binary.
 
-> **Good News**: `aix-user` now supports GGC!, more info in:
+> **Good News**: `aix-user` now supports GCC!, more info in:
 > [Running AIX's GCC via `aix-user`]
 
-**Currently tested binaries (AIX 7.2+7.3):** All binaries under [tests/syscalls],
-plus: `ar`, `cal`, `cat`, `chmod`, `chown`, `cp`, `cut`, `date`, `dump`, `echo`,
-`env`, `expr`, `grep`, `head`, `kill`, `mv`, `od`, `printf`, `pwd`, `rm`, `sed`,
-`sleep`, `tail`, `tee`, `test`, `tr`, `uname`, `uniq`, `wc`, `yes`.
+**Currently tested binaries (AIX 7.2+7.3):** All binaries under [tests/syscalls/],
+plus: `ar`, `bc`, `bdiff`, `cal`, `cat`, `chmod`, `chown`, `cp`, `cut`, `date`,
+`dc`, `dd`, `diff`, `dirname`, `dump`, `echo`, `env`, `expr`, `ftp`, `getopt`,
+`grep`, `head`, `id`, `kill`, `ls32`, `mv`, `nl`, `od`, `printf`, `pwd`, `rm`,
+`Rsh`, `sed`, `sleep`, `tail`, `tee`, `test`, `tr`, `uname`, `uniq`, `wc`, `yes`.
 
 [Running AIX's GCC via `aix-user`]: docs/gcc/README.md
 
@@ -262,6 +263,7 @@ edge cases too.
 | 476            | rename             | Implemented           |
 | 477            | renameat           | Implemented           |
 | 480            | fstatx             | Partial               |
+| 481            | statx              | Partial               |
 | 483            | symlink            | Implemented           |
 | 485            | readlink           | Implemented           |
 | 489            | umask              | Implemented           |
@@ -269,7 +271,6 @@ edge cases too.
 | 494            | uname              | Implemented           |
 | 495            | rmdir              | Implemented           |
 | 497            | unlink             | Implemented           |
-| 481            | statx              | Partial               |
 | 501            | utimes             | Implemented           |
 | 513            | shmctl             | Partial               |
 | 514            | shmdt              | Partial               |

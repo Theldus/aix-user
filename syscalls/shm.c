@@ -163,7 +163,7 @@ map_ro_file(uc_engine *uc, int fd, struct stat *st, struct shmat_internal *sh)
 
 	sh->osize    = st->st_size;
 	sh->addr     = addr;
-	sh->size     = st->st_size;
+	sh->size     = ALIGN_UP(st->st_size);
 	sh->cmaxpage = 0;
 	return addr;
 }

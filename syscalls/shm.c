@@ -356,6 +356,48 @@ int aix_shmat(uc_engine *uc)
 }
 
 /**
+ * @brief Find the biggest written page for the RW shared memory.
+ *
+ * Even though our hook is able to catch any writes, our milicodes
+ * 'bypass' these hooks. Besides them, syscalls that write into
+ * memory can also bypass these hooks, such as kread(2).
+ *
+ * A 'good enough' yet not bullet-proof approach, is to walk
+ * from the end, and, if find any written page _above_ our
+ * cmaxpage, we return that page instead.
+ *
+ * @note This is not enough to catch _any_ cases, but is better
+ * than blindly trusting our hooks. Think of better solution
+ * later.
+ *
+ * @param sh shmat_internal structure.
+ *
+ * @return Returns the max written page.
+ */
+static int find_max_page(const struct shmat_internal *sh)
+{
+	static const char page_buff[PAGE_SIZE] = {0};
+	char *buff;
+	int  page;
+
+	/* If unable to convert, return the current max page. */
+	if (!(buff = mm_vm2host(sh->addr)))
+		return sh->cmaxpage;
+
+	page  = (sh->size >> PAGE_SHIFT) - 1;
+	buff += (page << PAGE_SHIFT);
+
+	while (page > sh->cmaxpage) {
+		/* If current page is non zero-filled, we found. */
+		if (memcmp(buff, page_buff, PAGE_SIZE))
+			return page;
+		page--;
+		buff -= PAGE_SIZE;
+	}
+	return page;
+}
+
+/**
  * @brief shmdt(2) AIX syscall handler.
  *
  * AIX calling convention:
@@ -389,7 +431,7 @@ int aix_shmdt(uc_engine *uc)
 			goto out;
 		}
 
-		final_size    = (sh->cmaxpage + 1) << PAGE_SHIFT;
+		final_size    = (find_max_page(sh) + 1) << PAGE_SHIFT;
 		osize_aligned = ALIGN_UP(sh->osize);
 
 		/* If original size is greater than the highest written page,

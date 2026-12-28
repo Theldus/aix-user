@@ -24,8 +24,9 @@
 #define AIX_SHM_RND    0x2000 /* Round attached address to next lower seg. */
 #define AIX_SHM_COPY   0x4000 /* Defered update (requires O_DEFER.)        */
 
-#define SHM_MAX      16
-#define SHMAT_UNUSED  0
+#define SHM_RW_RESERVED 1
+#define SHM_MAX        16
+#define SHMAT_UNUSED    0
 #define SHMAT_FILE_SIZE (64<<20) /* 64 MiB. */
 
 /* IPC flags & commands. */
@@ -231,6 +232,7 @@ static int do_shmat_file(uc_engine *uc, u32 fd, u32 flg)
 {
 	struct stat st;
 	int ret = -1;
+	int max;
 	int i;
 
 	/* Validate FD. */
@@ -240,11 +242,12 @@ static int do_shmat_file(uc_engine *uc, u32 fd, u32 flg)
 	}
 
 	/* Find an empty slot. */
-	for (i = 0; i < SHM_MAX; i++)
+	max = (flg & AIX_SHM_RDONLY) ? SHM_MAX - SHM_RW_RESERVED : SHM_MAX;
+	for (i = 0; i < max; i++)
 		if (shmat_priv[i].addr == SHMAT_UNUSED)
 			break;
 
-	if (i == SHM_MAX) {
+	if (i == max) {
 		unix_set_errno(AIX_EMFILE);
 		return ret;
 	}

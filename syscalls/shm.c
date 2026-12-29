@@ -64,28 +64,20 @@ static bool page_write_hdlr(uc_engine *uc, uc_mem_type type, u64 address,
 	int size, s64 value, void *user_data);
 
 /**
- * @brief For a given @pcurr_pagenr and a @sh pointer structure, register
- * a new hook for the new calculated address and mapping pointed to by @p sh.
+ * @brief For a given @sh pointer structure, register a new hook for the
+ * address mapping pointed to by @p sh.
  *
- * @param uc          Unicorn context.
- * @param curr_pagenr Current page number.
- * @param sh          Pointer to 'shmat_internal' structure.
+ * @param uc  Unicorn context.
+ * @param sh  Pointer to 'shmat_internal' structure.
  */
 static void
-register_hook(uc_engine *uc, u32 curr_pagenr, struct shmat_internal *sh)
+register_hook(uc_engine *uc, struct shmat_internal *sh)
 {
 	uc_err err;
-	u32 new_pagenr = curr_pagenr + 1;
-	u32 new_addr   = sh->addr + (new_pagenr << PAGE_SHIFT);
-
-	/* No need to add a new hook if already in last page. */
-	if (new_pagenr >= (sh->size >> PAGE_SHIFT))
-		return;
-
 	err = uc_hook_add(uc, &sh->hook, UC_HOOK_MEM_WRITE, &page_write_hdlr, sh,
-		new_addr, sh->addr + sh->size - 1);
+		sh->addr, sh->addr + sh->size - 1);
 	if (err != UC_ERR_OK)
-		warn("Failed to add hook for new addr: %x\n", new_addr);
+		warn("Failed to add hook for addr: %x\n", sh->addr);
 }
 
 /**
@@ -108,29 +100,13 @@ static bool page_write_hdlr(uc_engine *uc, uc_mem_type type, u64 address,
 {
 	struct shmat_internal *sh = user_data;
 	u32 pagenr;
-	uc_err err;
 
 	if (type != UC_MEM_WRITE)
 		return true;
 
-	/*
-	 * This should'nt occur, but if the handler is triggered for an address
-	 * below the max page, we ignore entirely.
-	 */
-	pagenr = (address - sh->addr) >> PAGE_SHIFT;
-	if (pagenr <= sh->cmaxpage) {
-		warn("Unexpected handler for pagenr: %d\n", pagenr);
-		return true;
-	}
-	sh->cmaxpage = pagenr;
-
-	if ((err = uc_hook_del(uc, sh->hook)) != UC_ERR_OK) {
-		warn("Unable to delete hook for file mapped at: %x\n", sh->addr);
-		return true;
-	}
-
-	/* Re-add hook again, but skipping into a new page. */
-	register_hook(uc, pagenr, sh);
+	pagenr = (address + size - 1 - sh->addr) >> PAGE_SHIFT;
+	if (pagenr > sh->cmaxpage)
+		sh->cmaxpage = pagenr;
 	return true;
 }
 
@@ -215,7 +191,7 @@ map_rw_file(uc_engine *uc, int fd, struct stat *st, struct shmat_internal *sh)
 	sh->cmaxpage = 0;
 
 	/* Register hook. */
-	register_hook(uc, 0, sh);
+	register_hook(uc, sh);
 	return addr;
 }
 

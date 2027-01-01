@@ -64,8 +64,9 @@ function check_environment() {
 		abort "AIX_TARGET_SYSROOT not defined and/or not exist!"
 	fi
 	if [[ ! -f "${AIX_ISO_MOUNT}/installp/ppc/bos.adt" ||
-	      ! -f "${AIX_ISO_MOUNT}/installp/ppc/bos" ]]; then
-		abort "'bos.adt' and 'bos' not found at the specified ISO MOUNT!"
+	      ! -f "${AIX_ISO_MOUNT}/installp/ppc/bos" ||
+	      ! -f "${AIX_ISO_MOUNT}/installp/ppc/bos.adt.other" ]]; then
+		abort "bos, bos.adt or bost.adt.other not found at ISO MOUNT!"
 	fi
 	if ! command -v wget > /dev/null; then
 		abort "wget must exist in order to download the RPM files!"
@@ -116,6 +117,7 @@ function extract_headers_binaries() {
 
 	log "Extracting bins + libs..."
 	sudo -E "${RESTBYNAME_BIN}" -xnvqf "${AIX_ISO_MOUNT}/installp/ppc/bos"
+	sudo -E "${RESTBYNAME_BIN}" -xnvqf "${AIX_ISO_MOUNT}/installp/ppc/bos.adt.other"
 
 	log "Changing folders perms: from 5XX to 7XX"
 	sudo find "${AIX_TARGET_SYSROOT}" -type d -perm -u=rx ! -perm -u=w -exec chmod u+w {} +
@@ -151,9 +153,11 @@ function extract_headers_binaries() {
 	ln -s sys/timeb.h    usr/include/
 
 	log "Minor details..."
-	mkdir home
-	mkdir tmp
+	mkdir -p home
+	mkdir -p tmp
 	ln -s usr/lib lib
+	ln -s ../ccs/lib/libthread.a usr/lib
+	ln -s ../ccs/lib/libm.a      usr/lib
 }
 
 function download_gcc() {

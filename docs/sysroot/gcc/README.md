@@ -327,4 +327,4 @@ exec /usr/bin/clang --target=powerpc-ibm-aix7.2 --config="$D/powerpc-ibm-aix7.2.
 [system_files.txt]: system_files.txt
 [gcc_files.txt]: gcc_files.txt
 [make_aix_sysroot_gcc_iso.sh]: make_aix_sysroot_gcc_iso.sh
-[Minimal setup via Standalone Diagnostics CD]: https://github.com/Theldus/aix-user/blob/master/docs/MINIMAL_SETUP_THROUGH_SD_CD.md
+[Minimal setup via Standalone Diagnostics CD]: https://github.com/Theldus/aix-user/blob/master/docs/sysroot/MINIMAL_SETUP_THROUGH_SD_CD.md

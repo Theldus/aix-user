@@ -175,7 +175,7 @@ plus: `ar`, `bc`, `bdiff`, `cal`, `cat`, `chmod`, `chown`, `cp`, `cut`, `date`,
 `grep`, `head`, `id`, `kill`, `ls32`, `mv`, `nl`, `od`, `printf`, `pwd`, `rm`,
 `Rsh`, `sed`, `sleep`, `tail`, `tee`, `test`, `tr`, `uname`, `uniq`, `wc`, `yes`.
 
-[Running AIX's GCC via `aix-user`]: docs/gcc/README.md
+[Running AIX's GCC via `aix-user`]: docs/sysroot/gcc/README.md
 
 **Binaries that works, but with possible caveats**: The list below contains
 binaries that works but might have some hidden issues due to features
